@@ -3,7 +3,7 @@ import {
   Menu, X, ArrowRight, Star, Phone, Mail, MapPin,
   Sofa, Paintbrush, Home, Truck, Layers,
   ShieldCheck, Award, Users, Grid, Hammer,
-  ChevronLeft, ChevronRight, CheckCircle2
+  ChevronLeft, ChevronRight, CheckCircle2, Download, FileText
 } from "lucide-react";
 import { FaWhatsapp, FaInstagram, FaFacebook, FaTwitter, FaYoutube } from "react-icons/fa";
 
@@ -12,36 +12,12 @@ const C = { navy: "#0d62ac", sky: "#06a5d9", lime: "#a6c64c", dark: "#0a0f1a", d
 const navLinks = ["Home", "About", "Collections", "Services", "Gallery", "Contact"];
 
 const collections = [
-  {
-    title: "WPC Wall Panels",
-    img: "/wpc3.jpeg",
-    sub: "Modern Wooden Finish",
-  },
-  {
-    title: "PVC Marble Sheets",
-    img: "/pvc4.jpeg",
-    sub: "Luxury Surface Solutions",
-  },
-  {
-    title: "Charcoal Louvers",
-    img: "/char3.jpeg",
-    sub: "Contemporary Textures",
-  },
-  {
-    title: "Ceiling Panels",
-    img: "/ceiling10.jpeg",
-    sub: "Elegant Overhead Designs",
-  },
-  {
-    title: "Exterior Cladding",
-    img: "/ex9.jpeg",
-    sub: "Weather Resistant Facades",
-  },
-  {
-    title: "Fluted Panels",
-    img: "/fluted4.jpeg",
-    sub: "Minimal Modern Interiors",
-  },
+  { title: "WPC Wall Panels", img: "/wpc3.jpeg", sub: "Modern Wooden Finish" },
+  { title: "PVC Marble Sheets", img: "/pvc4.jpeg", sub: "Luxury Surface Solutions" },
+  { title: "Charcoal Louvers", img: "/char3.jpeg", sub: "Contemporary Textures" },
+  { title: "Ceiling Panels", img: "/ceiling10.jpeg", sub: "Elegant Overhead Designs" },
+  { title: "Exterior Cladding", img: "/ex9.jpeg", sub: "Weather Resistant Facades" },
+  { title: "Fluted Panels", img: "/fluted4.jpeg", sub: "Minimal Modern Interiors" },
 ];
 
 const services = [
@@ -67,9 +43,46 @@ const stats = [
   { value: "50+", label: "Expert Designers", icon: <Hammer size={22} /> },
 ];
 
+const catalogues = [
+  {
+    title: "WPC Exterior Catalogue",
+    desc: "Explore our full range of Weather-Resistant WPC Exterior Cladding & Facade solutions for residential and commercial projects.",
+    file: "/pdf/WPC_EXTERIOR_Catalogue.pdf",
+    filename: "WPC_EXTERIOR_Catalogue.pdf",
+    tag: "Exterior",
+    color: "#0d62ac",
+    accent: "#06a5d9",
+  },
+  {
+    title: "WPC Panel Catalogue",
+    desc: "Discover our premium Wood Plastic Composite wall panels — natural wood aesthetics with superior strength and moisture resistance.",
+    file: "/pdf/WPC_PANEL_Catalogue.pdf",
+    filename: "WPC_PANEL_Catalogue.pdf",
+    tag: "Wall Panels",
+    color: "#1a7f3c",
+    accent: "#a6c64c",
+  },
+  {
+    title: "Charcoal Catalogue",
+    desc: "Browse our exclusive Charcoal Louver & Panel collection — bold, contemporary textures for striking modern interiors.",
+    file: "/pdf/CHARCOAL_Catalogue.pdf",
+    filename: "CHARCOAL_Catalogue.pdf",
+    tag: "Charcoal Series",
+    color: "#2d3748",
+    accent: "#718096",
+  },
+];
+
 const galleryImgs = [
-  "/wallpane3.jpeg", "/wall1.png", "/pvc5.jpeg", "/img2.jpeg",
-  "/fluted8.jpeg", "/pvc4.jpeg", "/ceiling7.jpeg", "/img3.jpeg",
+  "/wallpanel3.jpeg", "/wall1.png", "/pvc5.jpeg", "/img2.jpeg", "/fluted8.jpeg",
+  "/wpc3.jpeg", "/ex3.jpeg", "/ex9.jpeg", "/wallpanel11.jpeg", "/wallpanel3.jpeg",
+  "/ceiling5.jpeg", "/wallpanel.jpeg", "/wall2.png", "/ceiling4.jpeg", "/pvc4.jpeg",
+  "/ceiling8.jpeg", "/img1.jpeg", "/fluted7.jpeg", "/wpc4.jpeg", "/wallpanel22.jpeg",
+  "/wallpanel4.jpeg", "/char4.jpeg", "/ceiling7.jpeg", "/ex8.jpeg", "/wallpanel2.jpeg",
+  "/wall3.png", "/ex7.jpeg", "/pvc6.jpeg", "/ex5.jpeg", "/img3.jpeg",
+  "/fluted5.jpeg", "/wallpanel6.jpeg", "/wallpanel8.jpeg", "/wallpanel5.jpeg", "/ceiling3.jpeg",
+  "/ceiling9.jpeg", "/ex6.jpeg", "/fluted4.jpeg", "/wallpanel9.jpeg", "/wallpanel10.jpeg",
+  "/ceiling6.jpeg", "/wallpanell.jpeg", "/ex4.jpeg",
 ];
 
 const aboutFeatures = [
@@ -80,6 +93,338 @@ const aboutFeatures = [
   { icon: <CheckCircle2 size={18} />, title: "Wholesale Rates", desc: "Best prices for bulk orders and builders" },
   { icon: <CheckCircle2 size={18} />, title: "Expert Installation", desc: "Professional team with 9+ years of experience" },
 ];
+
+// ── GALLERY CAROUSEL ──
+function GalleryCarousel() {
+  const [isMobile, setIsMobile] = useState(
+    typeof window !== "undefined" ? window.innerWidth < 640 : false
+  );
+  const [currentPage, setCurrentPage] = useState(0);
+  const timerRef = useRef(null);
+
+  useEffect(() => {
+    const onResize = () => {
+      const mobile = window.innerWidth < 640;
+      setIsMobile(prev => {
+        if (prev !== mobile) setCurrentPage(0);
+        return mobile;
+      });
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  const PER_PAGE = isMobile ? 3 : 5;
+  const pages = [];
+  for (let i = 0; i < galleryImgs.length; i += PER_PAGE) {
+    pages.push(galleryImgs.slice(i, i + PER_PAGE));
+  }
+  const totalPages = pages.length;
+  const safePage = Math.min(currentPage, totalPages - 1);
+
+  const goTo = (n) => setCurrentPage(((n % totalPages) + totalPages) % totalPages);
+
+  const resetAuto = () => {
+    clearInterval(timerRef.current);
+    timerRef.current = setInterval(() => setCurrentPage(p => (p + 1) % totalPages), 4500);
+  };
+
+  useEffect(() => {
+    timerRef.current = setInterval(() => setCurrentPage(p => (p + 1) % totalPages), 4500);
+    return () => clearInterval(timerRef.current);
+  }, [totalPages]);
+
+  const nav = (dir) => { goTo(safePage + dir); resetAuto(); };
+
+  return (
+    <div style={{ position: "relative" }}>
+      <style>{`
+        .gal-outer { overflow: hidden; border-radius: 14px }
+        .gal-track { display: flex; transition: transform .55s cubic-bezier(.16,1,.3,1); will-change: transform; }
+        .gal-slide { min-width: 100%; flex-shrink: 0; }
+        .gal-grid-mobile { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 200px 160px; gap: 8px; }
+        .gal-grid-mobile .cell-0 { grid-column: 1 / 3; grid-row: 1; }
+        .gal-grid-mobile .cell-1 { grid-column: 1; grid-row: 2; }
+        .gal-grid-mobile .cell-2 { grid-column: 2; grid-row: 2; }
+        .gal-grid-desktop { display: grid; grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 220px 220px; gap: 10px; }
+        @media(min-width:1024px) { .gal-grid-desktop { grid-template-rows: 260px 260px; } }
+        .gal-grid-desktop .cell-0 { grid-column: 1; grid-row: 1 / 3; }
+        .gal-grid-desktop .cell-1 { grid-column: 2; grid-row: 1; }
+        .gal-grid-desktop .cell-2 { grid-column: 3; grid-row: 1; }
+        .gal-grid-desktop .cell-3 { grid-column: 2; grid-row: 2; }
+        .gal-grid-desktop .cell-4 { grid-column: 3; grid-row: 2; }
+        .gal-cell { overflow: hidden; border-radius: 10px; background: #dde5f0; box-shadow: 0 4px 12px rgba(0,0,0,.08); }
+        .gal-cell img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s ease; }
+        .gal-cell:hover img { transform: scale(1.06) }
+        .gal-btn { position: absolute; top: 50%; transform: translateY(-50%); z-index: 10; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,.95); border: 1px solid rgba(0,0,0,.1); cursor: pointer; display: flex; align-items: center; justify-content: center; color: #0d62ac; box-shadow: 0 4px 16px rgba(0,0,0,.13); transition: all .25s; font-size: 22px; line-height: 1; font-weight: 300; padding: 0; }
+        .gal-btn:hover { background: #0d62ac; color: white; box-shadow: 0 8px 24px rgba(13,98,172,.3) }
+      `}</style>
+
+      <div className="gal-outer">
+        <div className="gal-track" style={{ transform: `translateX(-${safePage * 100}%)` }}>
+          {pages.map((page, pi) => (
+            <div key={pi} className="gal-slide">
+              {isMobile ? (
+                <div className="gal-grid-mobile">
+                  {[0, 1, 2].map(ii => (
+                    page[ii] ? (
+                      <div key={ii} className={`gal-cell cell-${ii}`}>
+                        <img src={page[ii]} alt={`Gallery ${pi * PER_PAGE + ii + 1}`} loading="lazy" />
+                      </div>
+                    ) : null
+                  ))}
+                </div>
+              ) : (
+                <div className="gal-grid-desktop">
+                  {[0, 1, 2, 3, 4].map(ii => (
+                    page[ii] ? (
+                      <div key={ii} className={`gal-cell cell-${ii}`}>
+                        <img src={page[ii]} alt={`Gallery ${pi * PER_PAGE + ii + 1}`} loading="lazy" />
+                      </div>
+                    ) : null
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <button className="gal-btn" style={{ left: 10 }} onClick={() => nav(-1)} aria-label="Previous">&#8249;</button>
+      <button className="gal-btn" style={{ right: 10 }} onClick={() => nav(1)} aria-label="Next">&#8250;</button>
+
+      <div style={{ display: "flex", gap: 6, justifyContent: "center", marginTop: 20, alignItems: "center" }}>
+        {pages.map((_, i) => (
+          <button key={i} onClick={() => { goTo(i); resetAuto(); }} aria-label={`Page ${i + 1}`}
+            style={{ height: 7, borderRadius: 999, border: "none", cursor: "pointer", transition: "all .4s", padding: 0, width: i === safePage ? 24 : 7, background: i === safePage ? C.lime : "rgba(13,98,172,.2)" }} />
+        ))}
+      </div>
+
+      <div style={{ textAlign: "center", fontSize: 11, color: "#aaa", marginTop: 8, letterSpacing: "0.12em" }}>
+        {safePage * PER_PAGE + 1}–{Math.min((safePage + 1) * PER_PAGE, galleryImgs.length)} of {galleryImgs.length} photos
+      </div>
+    </div>
+  );
+}
+
+// ── CATALOGUE DOWNLOAD SECTION ──
+function CatalogueSection() {
+  const [hoveredIdx, setHoveredIdx] = useState(null);
+  const [downloadingIdx, setDownloadingIdx] = useState(null);
+  const [doneIdx, setDoneIdx] = useState(null);
+  const [errorIdx, setErrorIdx] = useState(null);
+
+  const handleDownload = async (cat, i) => {
+    setDownloadingIdx(i);
+    setErrorIdx(null);
+    setDoneIdx(null);
+    try {
+      const res = await fetch(cat.file);
+      if (!res.ok) throw new Error("File not found");
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = cat.filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+      setDoneIdx(i);
+      setTimeout(() => setDoneIdx(null), 3500);
+    } catch (err) {
+      setErrorIdx(i);
+      setTimeout(() => setErrorIdx(null), 3500);
+    } finally {
+      setDownloadingIdx(null);
+    }
+  };
+
+  const getBtnStyle = (i, cat) => {
+    const isHov = hoveredIdx === i;
+    const isDone = doneIdx === i;
+    const isErr = errorIdx === i;
+    const isLoading = downloadingIdx === i;
+
+    let bg = "rgba(255,255,255,.08)";
+    let color = "rgba(255,255,255,.7)";
+    let border = "1px solid rgba(255,255,255,.12)";
+    let shadow = "none";
+
+    if (isDone) {
+      bg = "linear-gradient(135deg, #1a7f3c, #a6c64c)";
+      color = "white"; border = "none";
+      shadow = "0 8px 28px rgba(26,127,60,.45)";
+    } else if (isErr) {
+      bg = "linear-gradient(135deg, #c53030, #e53e3e)";
+      color = "white"; border = "none";
+      shadow = "0 8px 28px rgba(197,48,48,.45)";
+    } else if (isLoading) {
+      bg = `linear-gradient(135deg, ${cat.color}aa, ${cat.accent}aa)`;
+      color = "white"; border = "none";
+    } else if (isHov) {
+      bg = `linear-gradient(135deg, ${cat.color}, ${cat.accent})`;
+      color = "white"; border = "none";
+      shadow = `0 8px 28px ${cat.color}55`;
+    }
+
+    return {
+      display: "flex", alignItems: "center", justifyContent: "center", gap: 9,
+      padding: "13px 20px", borderRadius: 12, border,
+      fontWeight: 600, fontSize: 13, letterSpacing: "0.04em",
+      cursor: isLoading ? "wait" : "pointer",
+      background: bg, color,
+      boxShadow: shadow,
+      transition: "all .4s cubic-bezier(.16,1,.3,1)",
+      width: "100%",
+      fontFamily: "inherit",
+    };
+  };
+
+  const getBtnContent = (i) => {
+    if (downloadingIdx === i) {
+      return (
+        <>
+          <span style={{ display: "inline-block", animation: "cat-spin 0.8s linear infinite" }}>
+            <Download size={15} />
+          </span>
+          Downloading...
+        </>
+      );
+    }
+    if (doneIdx === i) {
+      return (
+        <>
+          <span style={{ fontSize: 15 }}>✓</span>
+          Downloaded!
+        </>
+      );
+    }
+    if (errorIdx === i) {
+      return (
+        <>
+          <span style={{ fontSize: 15 }}>✕</span>
+          Failed — Retry?
+        </>
+      );
+    }
+    return (
+      <>
+        <Download size={15} />
+        Download PDF
+      </>
+    );
+  };
+
+  return (
+    <section id="catalogues" style={{ padding: "80px 20px", background: "linear-gradient(135deg, #0a1628 0%, #0d1f3c 60%, #071020 100%)", position: "relative", overflow: "hidden" }}>
+      <style>{`
+        @keyframes cat-spin { to { transform: rotate(360deg); } }
+      `}</style>
+
+      {/* decorative bg circles */}
+      <div style={{ position: "absolute", top: -100, right: -100, width: 400, height: 400, borderRadius: "50%", background: "radial-gradient(circle, rgba(6,165,217,.12) 0%, transparent 70%)", pointerEvents: "none" }} />
+      <div style={{ position: "absolute", bottom: -80, left: -80, width: 300, height: 300, borderRadius: "50%", background: "radial-gradient(circle, rgba(166,198,76,.08) 0%, transparent 70%)", pointerEvents: "none" }} />
+      <div style={{ position: "absolute", top: "40%", left: "50%", transform: "translate(-50%,-50%)", width: 600, height: 600, borderRadius: "50%", border: "1px solid rgba(255,255,255,.03)", pointerEvents: "none" }} />
+
+      <div style={{ maxWidth: 1280, margin: "0 auto", position: "relative", zIndex: 10 }}>
+        {/* Header */}
+        <div style={{ textAlign: "center", marginBottom: 56 }}>
+          <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "6px 18px", borderRadius: 999, fontSize: 11, fontWeight: 600, letterSpacing: "0.22em", textTransform: "uppercase", background: "rgba(255,255,255,.07)", border: "1px solid rgba(255,255,255,.1)", color: "rgba(255,255,255,.7)", marginBottom: 20 }}>
+            ✦ Free Downloads
+          </div>
+          <h2 className="fd" style={{ fontSize: "clamp(2rem,5vw,3.8rem)", fontWeight: 300, color: "white", marginBottom: 16, lineHeight: 1.15 }}>
+            Download Our
+            <span className="fd" style={{ display: "block", fontStyle: "italic", fontWeight: 600, color: C.lime }}>Product Catalogues</span>
+          </h2>
+          <div style={{ height: 3, background: `linear-gradient(90deg, ${C.lime}, ${C.sky})`, borderRadius: 9, width: 64, margin: "0 auto 20px" }} />
+          <p style={{ color: "rgba(255,255,255,.5)", maxWidth: 500, margin: "0 auto", fontWeight: 300, fontSize: "0.95rem", lineHeight: 1.75 }}>
+            Explore our complete product range. Download any catalogue for detailed specifications, finishes &amp; pricing.
+          </p>
+        </div>
+
+        {/* Cards */}
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 24 }}>
+          {catalogues.map((cat, i) => (
+            <div key={i}
+              onMouseEnter={() => setHoveredIdx(i)}
+              onMouseLeave={() => setHoveredIdx(null)}
+              style={{
+                borderRadius: 20,
+                background: hoveredIdx === i ? "rgba(255,255,255,.10)" : "rgba(255,255,255,.05)",
+                border: hoveredIdx === i ? `1px solid rgba(255,255,255,.18)` : "1px solid rgba(255,255,255,.08)",
+                padding: "32px 28px",
+                transition: "all .4s cubic-bezier(.16,1,.3,1)",
+                transform: hoveredIdx === i ? "translateY(-6px)" : "translateY(0)",
+                boxShadow: hoveredIdx === i ? "0 24px 60px rgba(0,0,0,.35)" : "0 4px 20px rgba(0,0,0,.2)",
+                cursor: "default",
+                display: "flex",
+                flexDirection: "column",
+                gap: 0,
+              }}>
+
+              {/* Top row: tag */}
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 22 }}>
+                <span style={{
+                  fontSize: 10, fontWeight: 700, letterSpacing: "0.18em", textTransform: "uppercase",
+                  padding: "4px 12px", borderRadius: 999,
+                  background: `${cat.accent}22`,
+                  border: `1px solid ${cat.accent}44`,
+                  color: cat.accent,
+                }}>
+                  {cat.tag}
+                </span>
+              </div>
+
+              {/* PDF file icon strip */}
+              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
+                <FileText size={14} style={{ color: "rgba(255,255,255,.3)", flexShrink: 0 }} />
+                <span style={{ fontSize: 11, color: "rgba(255,255,255,.3)", fontWeight: 400, fontFamily: "monospace", letterSpacing: "0.05em", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                  {cat.filename}
+                </span>
+              </div>
+
+              {/* Title */}
+              <h3 className="fd" style={{ fontSize: "1.25rem", fontWeight: 500, color: "white", marginBottom: 10, lineHeight: 1.3 }}>
+                {cat.title}
+              </h3>
+
+              {/* Desc */}
+              <p style={{ fontSize: 13, color: "rgba(255,255,255,.5)", lineHeight: 1.75, fontWeight: 300, marginBottom: 28, flex: 1 }}>
+                {cat.desc}
+              </p>
+
+              {/* Divider */}
+              <div style={{ height: 1, background: "rgba(255,255,255,.07)", marginBottom: 22 }} />
+
+              {/* Download button — now uses blob fetch for forced download */}
+              <button
+                onClick={() => handleDownload(cat, i)}
+                disabled={downloadingIdx === i}
+                style={getBtnStyle(i, cat)}
+              >
+                {getBtnContent(i)}
+              </button>
+
+              {/* Status message below button */}
+              {doneIdx === i && (
+                <p style={{ textAlign: "center", fontSize: 11, color: "#a6c64c", marginTop: 10, fontWeight: 500 }}>
+                  ✓ Check your Downloads folder
+                </p>
+              )}
+              {errorIdx === i && (
+                <p style={{ textAlign: "center", fontSize: 11, color: "#fc8181", marginTop: 10, fontWeight: 500 }}>
+                  File not found. Please contact us.
+                </p>
+              )}
+            </div>
+          ))}
+        </div>
+
+      </div>
+    </section>
+  );
+}
 
 export default function RamaHomeDecor() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -122,12 +467,7 @@ export default function RamaHomeDecor() {
         .card-lift:hover{transform:translateY(-8px);box-shadow:0 24px 48px rgba(13,98,172,.11)}
         .iz{overflow:hidden}.iz img{transition:transform .7s cubic-bezier(.16,1,.3,1)}
         .iz:hover img{transform:scale(1.06)}
-
-        /* ── LIGHT NAVBAR ── */
-        .light-nav{
-          background:#ffffff;
-          box-shadow: 0 1px 0 rgba(0,0,0,.08), 0 4px 20px rgba(0,0,0,.06);
-        }
+        .light-nav{background:#ffffff;box-shadow:0 1px 0 rgba(0,0,0,.08),0 4px 20px rgba(0,0,0,.06)}
         .navlk{position:relative}
         .navlk::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:2px;background:#a6c64c;transition:width .3s;border-radius:9px}
         .navlk:hover::after,.navlk.active::after{width:100%}
@@ -144,21 +484,14 @@ export default function RamaHomeDecor() {
         .cinfo{position:absolute;bottom:0;left:0;right:0;padding:1.2rem}
         .svring{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(13,98,172,.08),rgba(6,165,217,.06));border:1.5px solid rgba(13,98,172,.12);transition:all .35s;color:#0d62ac}
         .svc:hover .svring{background:linear-gradient(135deg,#0d62ac,#06a5d9);border-color:transparent;color:white}
-        .gi{overflow:hidden}.gi img{transition:transform .55s;width:100%;height:100%;object-fit:cover}
-        .gi:hover img{transform:scale(1.08)}
         .floatani{animation:fl 4s ease-in-out infinite}
         @keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
         ::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:#f1f5f9}
         ::-webkit-scrollbar-thumb{background:linear-gradient(#0d62ac,#06a5d9);border-radius:9px}
         @keyframes scrollcue{0%{top:0}100%{top:100%}}
-
-        /* ── Responsive ── */
         .lg-flex{display:none!important}
         .mobile-menu-btn{display:flex!important}
-        @media(min-width:1024px){
-          .lg-flex{display:flex!important}
-          .mobile-menu-btn{display:none!important}
-        }
+        @media(min-width:1024px){.lg-flex{display:flex!important}.mobile-menu-btn{display:none!important}}
         .md-grid-4{grid-template-columns:repeat(2,1fr)}
         @media(min-width:768px){.md-grid-4{grid-template-columns:repeat(4,1fr)!important}}
         .about-grid{grid-template-columns:1fr}
@@ -173,27 +506,14 @@ export default function RamaHomeDecor() {
         .svc-grid{grid-template-columns:1fr}
         @media(min-width:640px){.svc-grid{grid-template-columns:repeat(2,1fr)!important}}
         @media(min-width:1024px){.svc-grid{grid-template-columns:repeat(3,1fr)!important}}
-        .gal-grid{display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:180px;gap:10px}
-        @media(min-width:768px){
-          .gal-grid{grid-template-columns:repeat(4,1fr);grid-auto-rows:220px;gap:12px}
-          .gi-big-0{grid-column:span 2;grid-row:span 2}
-          .gi-big-6{grid-column:span 2}
-        }
-        .gi{overflow:hidden;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.08)}
         .testi-section{padding:60px 16px}
         @media(min-width:768px){.testi-section{padding:80px 20px!important}}
         .testi-grid{grid-template-columns:1fr!important;gap:24px}
         @media(min-width:1024px){.testi-grid{grid-template-columns:220px 1fr!important;gap:32px!important}}
-        .testi-sidebar{
-          display:flex!important;flex-direction:row!important;gap:8px!important;
-          overflow-x:auto!important;overflow-y:hidden!important;padding-bottom:8px!important;
-          -webkit-overflow-scrolling:touch;scrollbar-width:none;
-        }
+        .testi-sidebar{display:flex!important;flex-direction:row!important;gap:8px!important;overflow-x:auto!important;overflow-y:hidden!important;padding-bottom:8px!important;-webkit-overflow-scrolling:touch;scrollbar-width:none}
         .testi-sidebar::-webkit-scrollbar{display:none}
-        @media(min-width:1024px){
-          .testi-sidebar{flex-direction:column!important;overflow-x:hidden!important;overflow-y:visible!important;padding-bottom:0!important;}
-        }
-        .testi-btn{flex-shrink:0;min-width:140px;max-width:160px;}
+        @media(min-width:1024px){.testi-sidebar{flex-direction:column!important;overflow-x:hidden!important;overflow-y:visible!important;padding-bottom:0!important}}
+        .testi-btn{flex-shrink:0;min-width:140px;max-width:160px}
         @media(min-width:1024px){.testi-btn{min-width:unset!important;max-width:unset!important;width:100%!important}}
         .testi-card{padding:24px!important}
         @media(min-width:640px){.testi-card{padding:36px!important}}
@@ -203,17 +523,14 @@ export default function RamaHomeDecor() {
         @media(min-width:1024px){.contact-section{padding:80px 20px!important}}
         .contact-grid{grid-template-columns:1fr!important;gap:40px}
         @media(min-width:1024px){.contact-grid{grid-template-columns:1fr 1fr!important;gap:56px!important}}
-        .contact-card{padding:24px!important;border-radius:20px!important;}
+        .contact-card{padding:24px!important;border-radius:20px!important}
         @media(min-width:640px){.contact-card{padding:36px!important}}
         @media(min-width:1024px){.contact-card{padding:44px!important}}
-        .person-card{padding:12px!important;border-radius:14px!important;}
-        .person-name{font-size:12px!important;white-space:normal!important;}
+        .person-card{padding:12px!important;border-radius:14px!important}
+        .person-name{font-size:12px!important;white-space:normal!important}
         @media(min-width:480px){.person-name{font-size:13px!important;white-space:nowrap!important}}
-
-        /* ── LIGHT FOOTER ── */
         .footer-grid{grid-template-columns:1fr}
         @media(min-width:768px){.footer-grid{grid-template-columns:2fr 1fr 1fr!important}}
-
         .heroh1{font-size:clamp(2.4rem,8vw,5.5rem)!important;line-height:1.05!important}
         .hero-btns{flex-direction:column;align-items:stretch}
         @media(min-width:480px){.hero-btns{flex-direction:row!important;align-items:center!important}}
@@ -223,51 +540,17 @@ export default function RamaHomeDecor() {
         @media(min-width:640px){.about-img-wrap{display:block!important}}
         .about-floater{display:none}
         @media(min-width:640px){.about-floater{display:block!important}}
-
-        /* Mobile menu light */
-        .mobile-dropdown{background:#ffffff;}
         .logo-wrap{width:200px!important;height:46px!important}
         @media(min-width:640px){.logo-wrap{width:240px!important;height:52px!important}}
         @media(min-width:1024px){.logo-wrap{width:280px!important;height:60px!important}}
-
-        /* About section enhancements */
-        .about-feat-item{
-          display:flex;align-items:flex-start;gap:12px;padding:14px 16px;
-          border-radius:12px;background:#f8faff;border:1px solid rgba(13,98,172,.08);
-          transition:all .3s;
-        }
+        .about-feat-item{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-radius:12px;background:#f8faff;border:1px solid rgba(13,98,172,.08);transition:all .3s}
         .about-feat-item:hover{background:#eef4ff;border-color:rgba(13,98,172,.18);transform:translateX(4px)}
-        .about-pill{
-          display:inline-flex;align-items:center;gap:6px;
-          background:linear-gradient(135deg,rgba(166,198,76,.12),rgba(6,165,217,.08));
-          border:1px solid rgba(166,198,76,.3);
-          color:#0d62ac;padding:5px 14px;border-radius:999px;
-          font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;
-          margin-bottom:18px;
-        }
-        .about-visual-card{
-          position:relative;border-radius:20px;overflow:hidden;
-          box-shadow:0 20px 60px rgba(13,98,172,.14);
-        }
-        .about-stats-bar{
-          position:absolute;bottom:0;left:0;right:0;
-          background:rgba(255,255,255,.96);backdrop-filter:blur(10px);
-          display:flex;padding:16px 20px;gap:20px;border-top:1px solid rgba(13,98,172,.08);
-        }
-        .nav-pill{
-          display:inline-flex;align-items:center;gap:6px;
-          background:#f0f7ff;border:1px solid rgba(13,98,172,.15);
-          color:#0d62ac;padding:4px 12px;border-radius:999px;
-          font-size:11px;font-weight:600;letter-spacing:.15em;
-        }
-        .footer-link{
-          color:#555;font-size:14px;font-weight:400;
-          transition:color .25s;text-decoration:none;display:flex;align-items:center;gap:8px;
-        }
-        .footer-link:hover{color:#0d62ac}
+        .about-pill{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,rgba(166,198,76,.12),rgba(6,165,217,.08));border:1px solid rgba(166,198,76,.3);color:#0d62ac;padding:5px 14px;border-radius:999px;font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;margin-bottom:18px}
+        .about-visual-card{position:relative;border-radius:20px;overflow:hidden;box-shadow:0 20px 60px rgba(13,98,172,.14)}
+        .about-stats-bar{position:absolute;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);display:flex;padding:16px 20px;gap:20px;border-top:1px solid rgba(13,98,172,.08)}
       `}</style>
 
-      {/* ── NAVBAR — LIGHT ── */}
+      {/* ── NAVBAR ── */}
       <nav className="light-nav" style={{
         position: "fixed", top: 0, width: "100%", zIndex: 50,
         transition: "all .4s",
@@ -275,16 +558,11 @@ export default function RamaHomeDecor() {
         borderBottom: "1px solid rgba(13,98,172,.1)",
       }}>
         <div style={{ maxWidth: 1280, margin: "0 auto", padding: "0 16px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-
-          {/* Logo */}
           <button onClick={() => scrollTo("home")} style={{ display: "flex", alignItems: "center", background: "none", border: "none", cursor: "pointer", padding: 0 }}>
             <div className="logo-wrap" style={{ overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "flex-start" }}>
-              <img
-                src="/logo3.png"
-                alt="Rama Home Decor Logo"
+              <img src="/logo3.png" alt="Rama Home Decor Logo"
                 onError={e => { e.target.style.display = "none"; e.target.nextSibling.style.display = "flex"; }}
-                style={{ width: "100%", height: "100%", objectFit: "contain" }}
-              />
+                style={{ width: "100%", height: "100%", objectFit: "contain" }} />
               <div style={{ display: "none", flexDirection: "column", alignItems: "flex-start" }}>
                 <span style={{ color: C.navy, fontWeight: 800, fontSize: "clamp(14px,2.5vw,20px)", fontFamily: "'Playfair Display',serif", letterSpacing: "0.05em" }}>
                   Rama Home Decor<sup style={{ fontSize: "0.55em", color: C.lime }}>®</sup>
@@ -294,7 +572,6 @@ export default function RamaHomeDecor() {
             </div>
           </button>
 
-          {/* Desktop nav links */}
           <ul className="lg-flex" style={{ listStyle: "none", gap: 28, margin: 0, padding: 0 }}>
             {navLinks.map(l => (
               <li key={l}>
@@ -306,7 +583,6 @@ export default function RamaHomeDecor() {
             ))}
           </ul>
 
-          {/* Desktop right */}
           <div className="lg-flex" style={{ alignItems: "center", gap: 16 }}>
             <a href="tel:+919667091675" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, fontWeight: 500, color: C.navy, textDecoration: "none", padding: "6px 12px", background: "#f0f7ff", borderRadius: 999, border: "1px solid rgba(13,98,172,.15)" }}>
               <Phone size={13} /> +91 96670 91675
@@ -317,14 +593,12 @@ export default function RamaHomeDecor() {
             </button>
           </div>
 
-          {/* Mobile menu button */}
           <button className="mobile-menu-btn" onClick={() => setMenuOpen(!menuOpen)}
             style={{ background: "none", border: "none", cursor: "pointer", color: C.navy }}>
             {menuOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
         </div>
 
-        {/* Mobile dropdown — light */}
         <div style={{ overflow: "hidden", transition: "max-height .4s", maxHeight: menuOpen ? "520px" : "0", background: "#ffffff", boxShadow: menuOpen ? "0 8px 32px rgba(0,0,0,.1)" : "none", borderTop: menuOpen ? "1px solid rgba(13,98,172,.08)" : "none" }}>
           <div style={{ padding: "12px 20px 20px", display: "flex", flexDirection: "column", gap: 4 }}>
             {navLinks.map(l => (
@@ -346,27 +620,19 @@ export default function RamaHomeDecor() {
 
       {/* ── HERO ── */}
       <section id="home" style={{ position: "relative", minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
-        <img src="/wallpane3.jpeg" alt="hero"
-          style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
-        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(160deg,rgba(0,0,0,.82) 0%,rgba(13,21,37,.65) 50%,rgba(13,98,172,.28) 100%)" }} />
-        <div style={{ position: "absolute", top: "30%", right: 60, width: 280, height: 280, borderRadius: "50%", background: C.sky, filter: "blur(80px)", opacity: .18 }} />
-        <div style={{ position: "absolute", bottom: "25%", left: 40, width: 200, height: 200, borderRadius: "50%", background: C.lime, filter: "blur(70px)", opacity: .14 }} />
+        <img src="/img4.jpeg" alt="hero" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", zIndex: 0 }} />
+        <div style={{ position: "absolute", inset: 0, zIndex: 1, background: "linear-gradient(160deg,rgba(0,0,0,.82) 0%,rgba(13,21,37,.65) 50%,rgba(13,98,172,.28) 100%)" }} />
+        <div style={{ position: "absolute", top: "30%", right: 60, width: 280, height: 280, borderRadius: "50%", background: C.sky, filter: "blur(80px)", opacity: .18, zIndex: 1 }} />
+        <div style={{ position: "absolute", bottom: "25%", left: 40, width: 200, height: 200, borderRadius: "50%", background: C.lime, filter: "blur(70px)", opacity: .14, zIndex: 1 }} />
 
         <div style={{ position: "relative", zIndex: 10, textAlign: "center", color: "white", padding: "100px 20px 40px", maxWidth: 980, margin: "0 auto", width: "100%" }}>
-          <div className={`fu d1 ${heroVis ? "show" : ""} glass`} style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "6px 18px", borderRadius: 999, fontSize: 11, fontWeight: 600, letterSpacing: "0.22em", textTransform: "uppercase", marginBottom: 24, color: "rgba(255,255,255,.88)" }}>
-            <span style={{ width: 6, height: 6, borderRadius: "50%", background: C.lime, display: "inline-block" }} />
-            Authorised Distributor · Since 2016
-          </div>
-
           <h1 className={`fu d2 ${heroVis ? "show" : ""} fd heroh1`} style={{ fontWeight: 300, lineHeight: 1.05, marginBottom: 24, margin: "0 0 24px" }}>
             Premium Interior &amp; Exterior
             <span className="fd" style={{ display: "block", fontStyle: "italic", fontWeight: 600, color: C.lime, marginTop: 4 }}>Surface Solutions.</span>
           </h1>
-
           <p className={`fu d3 ${heroVis ? "show" : ""}`} style={{ fontSize: "clamp(0.95rem,2.5vw,1.15rem)", color: "rgba(255,255,255,.72)", fontWeight: 300, maxWidth: 680, margin: "0 auto 40px", lineHeight: 1.75 }}>
             Rama Home Decor — WPC &amp; PVC decorative panels, wall cladding, ceiling systems &amp; façade solutions blending aesthetics with superior durability.
           </p>
-
           <div className={`fu d4 ${heroVis ? "show" : ""} hero-btns`} style={{ display: "flex", flexWrap: "wrap", gap: 14, justifyContent: "center", alignItems: "center" }}>
             <button className="btnp" onClick={() => scrollTo("collections")}
               style={{ color: "white", padding: "15px 28px", borderRadius: 999, fontWeight: 600, fontSize: 14, letterSpacing: "0.04em", border: "none", cursor: "pointer", display: "flex", alignItems: "center", gap: 8, width: "100%", maxWidth: 260, justifyContent: "center" }}>
@@ -379,7 +645,7 @@ export default function RamaHomeDecor() {
           </div>
         </div>
 
-        <div style={{ position: "absolute", bottom: 32, left: "50%", transform: "translateX(-50%)", display: "flex", flexDirection: "column", alignItems: "center", gap: 8, color: "rgba(255,255,255,.45)", fontSize: 10, letterSpacing: "0.2em", textTransform: "uppercase" }}>
+        <div style={{ position: "absolute", bottom: 32, left: "50%", transform: "translateX(-50%)", display: "flex", flexDirection: "column", alignItems: "center", gap: 8, color: "rgba(255,255,255,.45)", fontSize: 10, letterSpacing: "0.2em", textTransform: "uppercase", zIndex: 10 }}>
           <span>Scroll</span>
           <div style={{ width: 1, height: 40, background: "rgba(255,255,255,.2)", position: "relative", overflow: "hidden" }}>
             <div style={{ width: "100%", height: "50%", background: "rgba(255,255,255,.75)", position: "absolute", top: 0, animation: "scrollcue 1.5s ease-in-out infinite" }} />
@@ -400,15 +666,12 @@ export default function RamaHomeDecor() {
         </div>
       </section>
 
-      {/* ── ABOUT — ENHANCED ── */}
+      {/* ── ABOUT ── */}
       <section id="about" style={{ padding: "90px 20px", background: "white", overflow: "hidden" }}>
         <div style={{ maxWidth: 1280, margin: "0 auto", display: "grid", gap: 64, alignItems: "center" }} className="about-grid">
-
-          {/* Left: Visual */}
           <div style={{ position: "relative" }} className="about-img-wrap">
             <div className="about-visual-card">
-              <img src="about.jpeg" alt="About Rama Home Decor"
-                style={{ width: "100%", height: 700, objectFit: "cover", display: "block" }} />
+              <img src="/about.jpeg" alt="About Rama Home Decor" style={{ width: "100%", height: 700, objectFit: "cover", display: "block" }} />
               <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to bottom, transparent 50%, rgba(13,21,37,.6) 100%)" }} />
               <div className="about-stats-bar">
                 {[{ val: "9+", lbl: "Years" }, { val: "5000+", lbl: "Clients" }, { val: "200+", lbl: "Projects" }].map((s, i) => (
@@ -419,47 +682,21 @@ export default function RamaHomeDecor() {
                 ))}
               </div>
             </div>
-
           </div>
 
-          {/* Right: Content */}
           <div>
             <div className="about-pill">✦ About Rama Home Decor</div>
-
-            <h2
-              className="fd"
-              style={{
-                fontSize: "clamp(2rem,5vw,3.4rem)",
-                fontWeight: 300,
-                lineHeight: 1.18,
-                marginBottom: 8,
-              }}
-            >
+            <h2 className="fd" style={{ fontSize: "clamp(2rem,5vw,3.4rem)", fontWeight: 300, lineHeight: 1.18, marginBottom: 8 }}>
               Modern Surface
-              <span
-                className="fd"
-                style={{
-                  display: "block",
-                  fontStyle: "italic",
-                  fontWeight: 600,
-                  color: C.navy,
-                }}
-              >
-                Materials
-              </span>
+              <span className="fd" style={{ display: "block", fontStyle: "italic", fontWeight: 600, color: C.navy }}>Materials</span>
             </h2>
-
             <div className="limebar" style={{ width: 56, marginBottom: 22 }} />
-
             <p style={{ color: "#4a5568", lineHeight: 1.85, marginBottom: 14, fontWeight: 300, fontSize: "1rem" }}>
               <strong style={{ color: "#1a202c", fontWeight: 600 }}>Rama Home Decor</strong> is a premium Interior &amp; Exterior solutions brand dedicated to transforming spaces with modern, stylish, and high-performance surface materials. Specializing in <strong style={{ color: "#1a202c", fontWeight: 600 }}>wall panels, flooring, ceiling systems,</strong> and <strong style={{ color: "#1a202c", fontWeight: 600 }}>façade solutions</strong>, Rama Home Decor blends aesthetics with durability.
             </p>
-
             <p style={{ color: "#718096", lineHeight: 1.8, marginBottom: 28, fontWeight: 300, fontSize: "0.92rem" }}>
               We offer a wide range of <strong style={{ color: "#4a5568" }}>WPC (Wood Plastic Composite)</strong> and PVC-based decorative panels that replicate the natural beauty of wood while delivering superior strength and longevity — crafted for contemporary interiors that are minimal, luxurious, and functional.
             </p>
-
-            {/* Feature grid */}
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 32 }}>
               {aboutFeatures.map((f, i) => (
                 <div key={i} className="about-feat-item">
@@ -508,7 +745,6 @@ export default function RamaHomeDecor() {
             <div className="cc coll-big" style={{ height: 300, boxShadow: "0 12px 40px rgba(0,0,0,.12)" }}>
               <img src={collections[0].img} alt={collections[0].title} />
               <div className="cov" />
-              <span className="ctag" style={{ background: C.lime, color: "white", fontSize: 11, fontWeight: 700, padding: "4px 12px", borderRadius: 999 }}>{collections[0].tag}</span>
               <div className="cinfo">
                 <p style={{ color: "rgba(255,255,255,.6)", fontSize: 10, letterSpacing: "0.2em", textTransform: "uppercase", marginBottom: 6 }}>{collections[0].sub}</p>
                 <h3 className="fd" style={{ fontSize: "clamp(1.3rem,3vw,1.9rem)", fontWeight: 500, color: "white", marginBottom: 0 }}>{collections[0].title}</h3>
@@ -518,7 +754,6 @@ export default function RamaHomeDecor() {
               <div key={i} className="cc coll-sm" style={{ height: 210, boxShadow: "0 8px 28px rgba(0,0,0,.1)" }}>
                 <img src={c.img} alt={c.title} />
                 <div className="cov" />
-                <span className="ctag" style={{ background: C.lime, color: "white", fontSize: 10, fontWeight: 700, padding: "3px 10px", borderRadius: 999 }}>{c.tag}</span>
                 <div className="cinfo">
                   <p style={{ color: "rgba(255,255,255,.55)", fontSize: 9, letterSpacing: "0.2em", textTransform: "uppercase", marginBottom: 4 }}>{c.sub}</p>
                   <h3 className="fd" style={{ fontSize: "clamp(1rem,2.5vw,1.2rem)", fontWeight: 500, color: "white" }}>{c.title}</h3>
@@ -552,6 +787,9 @@ export default function RamaHomeDecor() {
         </div>
       </section>
 
+      {/* ── CATALOGUE DOWNLOADS ── */}
+      <CatalogueSection />
+
       {/* ── GALLERY ── */}
       <section id="gallery" style={{ padding: "80px 20px", background: "#f8f9fb" }}>
         <div style={{ maxWidth: 1280, margin: "0 auto" }}>
@@ -562,13 +800,7 @@ export default function RamaHomeDecor() {
             </h2>
             <div className="limebar" style={{ width: 64, margin: "0 auto" }} />
           </div>
-          <div className="gal-grid">
-            {galleryImgs.map((img, i) => (
-              <div key={i} className={`gi ${i === 0 ? "gi-big-0" : ""} ${i === 6 ? "gi-big-6" : ""}`}>
-                <img src={img} alt={`Gallery ${i + 1}`} />
-              </div>
-            ))}
-          </div>
+          <GalleryCarousel />
         </div>
       </section>
 
@@ -771,12 +1003,10 @@ export default function RamaHomeDecor() {
         </div>
       </section>
 
-      {/* ── FOOTER — LIGHT ── */}
+      {/* ── FOOTER ── */}
       <footer style={{ background: "#ffffff", color: "#334155", padding: "60px 20px 28px", borderTop: "1px solid #e8eef6" }}>
         <div style={{ maxWidth: 1280, margin: "0 auto" }}>
           <div style={{ display: "grid", gap: 40, marginBottom: 48 }} className="footer-grid">
-
-            {/* Brand column */}
             <div>
               <div style={{ marginBottom: 20 }}>
                 <div style={{ width: "clamp(180px,35vw,260px)", height: "clamp(42px,7vw,58px)", display: "flex", alignItems: "center" }}>
@@ -805,7 +1035,6 @@ export default function RamaHomeDecor() {
               </div>
             </div>
 
-            {/* Quick links */}
             <div>
               <h4 style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "#94a3b8", marginBottom: 20, paddingBottom: 10, borderBottom: "2px solid #e8eef6" }}>Quick Links</h4>
               <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: 10, padding: 0, margin: 0 }}>
@@ -817,10 +1046,15 @@ export default function RamaHomeDecor() {
                     </button>
                   </li>
                 ))}
+                <li>
+                  <button onClick={() => scrollTo("catalogues")} style={{ background: "none", border: "none", cursor: "pointer", color: "#64748b", fontSize: 14, fontWeight: 400, display: "flex", alignItems: "center", gap: 8, transition: "color .25s", padding: 0 }}
+                    onMouseEnter={e => e.currentTarget.style.color = C.navy} onMouseLeave={e => e.currentTarget.style.color = "#64748b"}>
+                    <span style={{ width: 4, height: 4, borderRadius: "50%", background: C.lime, display: "inline-block", flexShrink: 0 }} />Catalogues
+                  </button>
+                </li>
               </ul>
             </div>
 
-            {/* Contact */}
             <div>
               <h4 style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "#94a3b8", marginBottom: 20, paddingBottom: 10, borderBottom: "2px solid #e8eef6" }}>Contact Us</h4>
               <div style={{ display: "flex", flexDirection: "column", gap: 11, color: "#64748b", fontSize: 13, fontWeight: 300 }}>
@@ -847,7 +1081,6 @@ export default function RamaHomeDecor() {
             </div>
           </div>
 
-          {/* Footer bottom */}
           <div style={{ borderTop: "1px solid #e8eef6", paddingTop: 24, display: "flex", flexDirection: "column", gap: 6, alignItems: "center", textAlign: "center", color: "#94a3b8", fontSize: 12, fontWeight: 300 }}>
             <div>© 2024 Rama Home Decor. All rights reserved. Authorised Distributor Since 2016.</div>
           </div>
