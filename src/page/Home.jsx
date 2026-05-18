@@ -14,32 +14,32 @@ const navLinks = ["Home", "About", "Collections", "Services", "Gallery", "Contac
 const collections = [
   {
     title: "WPC Wall Panels",
-    img: "/wpc2.jpg",
+    img: "/wpc3.jpeg",
     sub: "Modern Wooden Finish",
   },
   {
     title: "PVC Marble Sheets",
-    img: "/pvc2.jpeg",
+    img: "/pvc4.jpeg",
     sub: "Luxury Surface Solutions",
   },
   {
     title: "Charcoal Louvers",
-    img: "/char1.jpeg",
+    img: "/char3.jpeg",
     sub: "Contemporary Textures",
   },
   {
     title: "Ceiling Panels",
-    img: "/ceiling1.jpeg",
+    img: "/ceiling10.jpeg",
     sub: "Elegant Overhead Designs",
   },
   {
     title: "Exterior Cladding",
-    img: "/ex2.jpeg",
+    img: "/ex9.jpeg",
     sub: "Weather Resistant Facades",
   },
   {
     title: "Fluted Panels",
-    img: "/fluted.jpeg",
+    img: "/fluted4.jpeg",
     sub: "Minimal Modern Interiors",
   },
 ];
@@ -68,8 +68,8 @@ const stats = [
 ];
 
 const galleryImgs = [
-  "/about1.jpeg", "/ceiling2.jpeg", "/char2.jpeg", "/ex2.jpeg",
-  "/fluted2.jpeg", "/pvc2.jpeg", "/img.jpg", "/wpc1.jpg",
+  "/wallpane3.jpeg", "/wall1.png", "/pvc5.jpeg", "/img2.jpeg",
+  "/fluted8.jpeg", "/pvc4.jpeg", "/ceiling7.jpeg", "/img3.jpeg",
 ];
 
 const aboutFeatures = [
@@ -346,7 +346,7 @@ export default function RamaHomeDecor() {
 
       {/* ── HERO ── */}
       <section id="home" style={{ position: "relative", minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
-        <img src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=1800&q=90" alt="hero"
+        <img src="/wallpane3.jpeg" alt="hero"
           style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
         <div style={{ position: "absolute", inset: 0, background: "linear-gradient(160deg,rgba(0,0,0,.82) 0%,rgba(13,21,37,.65) 50%,rgba(13,98,172,.28) 100%)" }} />
         <div style={{ position: "absolute", top: "30%", right: 60, width: 280, height: 280, borderRadius: "50%", background: C.sky, filter: "blur(80px)", opacity: .18 }} />
@@ -407,8 +407,8 @@ export default function RamaHomeDecor() {
           {/* Left: Visual */}
           <div style={{ position: "relative" }} className="about-img-wrap">
             <div className="about-visual-card">
-              <img src="about.jpg" alt="About Rama Home Decor"
-                style={{ width: "100%", height: 650, objectFit: "cover", display: "block" }} />
+              <img src="about.jpeg" alt="About Rama Home Decor"
+                style={{ width: "100%", height: 700, objectFit: "cover", display: "block" }} />
               <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to bottom, transparent 50%, rgba(13,21,37,.6) 100%)" }} />
               <div className="about-stats-bar">
                 {[{ val: "9+", lbl: "Years" }, { val: "5000+", lbl: "Clients" }, { val: "200+", lbl: "Projects" }].map((s, i) => (
@@ -420,23 +420,6 @@ export default function RamaHomeDecor() {
               </div>
             </div>
 
-            {/* Floating badge */}
-            <div className="floatani about-floater" style={{
-              position: "absolute", top: 24, right: -20,
-              background: "white", borderRadius: 16,
-              boxShadow: "0 12px 40px rgba(13,98,172,.18)",
-              padding: "14px 18px", textAlign: "center",
-              border: "1px solid rgba(13,98,172,.1)", minWidth: 130
-            }}>
-              <div style={{ fontSize: 10, color: "#aaa", letterSpacing: "0.18em", textTransform: "uppercase", marginBottom: 4 }}>Authorised</div>
-              <div className="fd gtext" style={{ fontSize: "1.2rem", fontWeight: 700 }}>Distributor</div>
-              <div style={{ fontSize: 10, color: "#aaa", letterSpacing: "0.12em", marginTop: 2 }}>Since 2016</div>
-            </div>
-
-            {/* Corner image */}
-            <div className="iz about-floater" style={{ position: "absolute", bottom: 80, left: -20, width: 90, height: 90, borderRadius: 14, overflow: "hidden", boxShadow: "0 10px 30px rgba(0,0,0,.18)", border: "3px solid white" }}>
-              <img src="https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=200&q=80" alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-            </div>
           </div>
 
           {/* Right: Content */}
